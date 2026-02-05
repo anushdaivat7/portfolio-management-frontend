@@ -9,9 +9,11 @@ export default function PortfolioDetail() {
   const { id } = useParams();
   const portfolioId = Number(id);
 
+  // ===== MODES =====
   const [mode, setMode] = useState('BUY');           // BUY | SELL
   const [priceMode, setPriceMode] = useState('LIVE'); // LIVE | MANUAL
 
+  // ===== TRADE STATES =====
   const [symbol, setSymbol] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [manualPrice, setManualPrice] = useState('');
@@ -162,7 +164,7 @@ export default function PortfolioDetail() {
       </div>
 
       {/* TRADE CARD */}
-      <div className="glass-card space-y-4 max-w-md">
+      <div className="glass-card space-y-4 max-w-md-full">
         {/* PRICE MODE */}
         <div className="flex gap-3">
           <button
@@ -252,45 +254,51 @@ export default function PortfolioDetail() {
         </button>
       </div>
 
-      {/* HOLDINGS */}
-      <div>
-        <h3 className="text-xl font-bold mb-2">Holdings</h3>
-        {holdings.length === 0 && (
-          <p className="text-gray-400">No holdings yet</p>
-        )}
-        {holdings.map(h => (
-          <div
-            key={h.id}
-            className="flex justify-between glass-card mb-2 p-3"
-          >
-            <span>{h.symbol}</span>
-            <span>Qty: {h.quantity}</span>
-          </div>
-        ))}
+      {/* HOLDINGS + WITHDRAW */}
+{/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> */}
+<div className="flex flex-col gap-6">
+
+  {/* HOLDINGS */}
+  <div>
+    <h3 className="text-xl font-bold mb-2">Holdings</h3>
+    {holdings.length === 0 && (
+      <p className="text-gray-400">No holdings yet</p>
+    )}
+    {holdings.map(h => (
+      <div
+        key={h.id}
+        className="flex justify-between glass-card mb-2 p-3"
+      >
+        <span>{h.symbol}</span>
+        <span>Qty: {h.quantity}</span>
       </div>
+    ))}
+  </div>
 
-      {/* WITHDRAW */}
-      <div className="glass-card max-w-md space-y-4">
-        <h3 className="text-xl font-bold text-red-400">
-          Withdraw Funds
-        </h3>
+  {/* WITHDRAW */}
+  <div className="glass-card space-y-4 h-fit">
+    <h3 className="text-xl font-bold text-red-400">
+      Withdraw Funds
+    </h3>
 
-        <input
-          type="number"
-          min="1"
-          className="input-field"
-          placeholder="Enter amount (₹)"
-          value={withdrawAmount}
-          onChange={e => setWithdrawAmount(e.target.value)}
-        />
+    <input
+      type="number"
+      min="1"
+      className="input-field"
+      placeholder="Enter amount (₹)"
+      value={withdrawAmount}
+      onChange={e => setWithdrawAmount(e.target.value)}
+    />
 
-        <button
-          onClick={withdraw}
-          className="btn-primary bg-red-600 hover:bg-red-700"
-        >
-          Withdraw Amount
-        </button>
-      </div>
+    <button
+      onClick={withdraw}
+      className="btn-primary bg-red-600 hover:bg-red-700"
+    >
+      Withdraw Amount
+    </button>
+  </div>
+
+</div>
     </div>
   );
 }
