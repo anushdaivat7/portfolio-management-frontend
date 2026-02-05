@@ -106,7 +106,7 @@ export default function Trading() {
     },
   });
 
-  /* ================= DERIVED ================= */
+
 
   const filteredStocks =
     filterType === 'SECTOR' && selectedFilter
@@ -117,7 +117,7 @@ export default function Trading() {
 
   const totalCost = (livePrice || 0) * quantity;
 
-  /* ================= UI ================= */
+
 
   return (
     <div className="space-y-6 animate-fade-in">
