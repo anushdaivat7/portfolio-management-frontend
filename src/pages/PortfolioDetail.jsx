@@ -1,3 +1,5 @@
+
+
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -7,20 +9,21 @@ export default function PortfolioDetail() {
   const { id } = useParams();
   const portfolioId = Number(id);
 
-  
-
-  const [mode, setMode] = useState('BUY'); 
-  const [priceMode, setPriceMode] = useState('LIVE'); 
+  const [mode, setMode] = useState('BUY');           // BUY | SELL
+  const [priceMode, setPriceMode] = useState('LIVE'); // LIVE | MANUAL
 
   const [symbol, setSymbol] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [manualPrice, setManualPrice] = useState('');
-
   const [livePrice, setLivePrice] = useState(null);
+
+  // ===== DATA =====
   const [holdings, setHoldings] = useState([]);
 
+  // ===== WITHDRAW =====
+  const [withdrawAmount, setWithdrawAmount] = useState('');
 
-
+  // ===== LOAD HOLDINGS =====
   useEffect(() => {
     loadHoldings();
   }, [portfolioId]);
@@ -34,11 +37,11 @@ export default function PortfolioDetail() {
     }
   };
 
-
-
+  // ===== CURRENT HOLDING =====
   const currentHolding = holdings.find(h => h.symbol === symbol);
   const availableQty = currentHolding ? currentHolding.quantity : 0;
 
+  // ===== FETCH LIVE PRICE =====
   const fetchLivePrice = async () => {
     if (!symbol) return toast.error('Enter symbol');
     try {
@@ -49,8 +52,7 @@ export default function PortfolioDetail() {
     }
   };
 
- 
-
+  // ===== VALIDATION =====
   const validateTrade = () => {
     if (!symbol) {
       toast.error('Enter stock symbol');
@@ -77,15 +79,14 @@ export default function PortfolioDetail() {
     return true;
   };
 
-
-
+  // ===== EXECUTE TRADE =====
   const executeTrade = async () => {
     if (!validateTrade()) return;
 
-    try {
-      const price =
-        priceMode === 'MANUAL' ? Number(manualPrice) : undefined;
+    const price =
+      priceMode === 'MANUAL' ? Number(manualPrice) : undefined;
 
+    try {
       if (mode === 'BUY') {
         await tradeAPI.buy(portfolioId, symbol, quantity, price);
         toast.success('Stock bought successfully');
@@ -94,23 +95,46 @@ export default function PortfolioDetail() {
         toast.success('Stock sold successfully');
       }
 
+      // reset
       setQuantity(1);
+      setSymbol('');
       setManualPrice('');
       setLivePrice(null);
-      setSymbol('');
       loadHoldings();
     } catch (e) {
       toast.error(e.response?.data?.message || 'Trade failed');
     }
   };
 
+  // ===== WITHDRAW =====
+  const withdraw = async () => {
+    if (!withdrawAmount || Number(withdrawAmount) <= 0) {
+      return toast.error('Enter valid withdraw amount');
+    }
+
+    try {
+      await portfolioAPI.withdrawFunds(
+        portfolioId,
+        Number(withdrawAmount)
+      );
+      toast.success(`₹${withdrawAmount} withdrawn`);
+      setWithdrawAmount('');
+    } catch (e) {
+      toast.error(
+        e.response?.data?.message ||
+          'Insufficient balance. Withdrawal failed.'
+      );
+    }
+  };
+
+  // ===== TOTAL VALUE =====
   const effectivePrice =
     priceMode === 'MANUAL' ? manualPrice : livePrice;
 
   const totalValue =
     effectivePrice ? (effectivePrice * quantity).toFixed(2) : '—';
 
-
+  // ===== UI =====
   return (
     <div className="space-y-6 animate-fade-in">
       <h1 className="text-4xl font-bold">
@@ -121,13 +145,17 @@ export default function PortfolioDetail() {
       <div className="flex gap-3">
         <button
           onClick={() => setMode('BUY')}
-          className={`btn-secondary ${mode === 'BUY' && 'bg-success/30'}`}
+          className={`btn-secondary ${
+            mode === 'BUY' && 'bg-success/30'
+          }`}
         >
           Buy
         </button>
         <button
           onClick={() => setMode('SELL')}
-          className={`btn-secondary ${mode === 'SELL' && 'bg-danger/30'}`}
+          className={`btn-secondary ${
+            mode === 'SELL' && 'bg-danger/30'
+          }`}
         >
           Sell
         </button>
@@ -135,18 +163,21 @@ export default function PortfolioDetail() {
 
       {/* TRADE CARD */}
       <div className="glass-card space-y-4 max-w-md">
-
         {/* PRICE MODE */}
         <div className="flex gap-3">
           <button
             onClick={() => setPriceMode('LIVE')}
-            className={`btn-secondary ${priceMode === 'LIVE' && 'bg-primary/30'}`}
+            className={`btn-secondary ${
+              priceMode === 'LIVE' && 'bg-primary/30'
+            }`}
           >
             Live Price
           </button>
           <button
             onClick={() => setPriceMode('MANUAL')}
-            className={`btn-secondary ${priceMode === 'MANUAL' && 'bg-primary/30'}`}
+            className={`btn-secondary ${
+              priceMode === 'MANUAL' && 'bg-primary/30'
+            }`}
           >
             Manual Price
           </button>
@@ -155,9 +186,11 @@ export default function PortfolioDetail() {
         {/* SYMBOL */}
         <input
           className="input-field"
-          placeholder="Symbol "
+          placeholder="Symbol (TCS, RELIANCE)"
           value={symbol}
-          onChange={e => setSymbol(e.target.value.toUpperCase())}
+          onChange={e =>
+            setSymbol(e.target.value.toUpperCase())
+          }
         />
 
         {/* QUANTITY */}
@@ -167,10 +200,9 @@ export default function PortfolioDetail() {
           min="1"
           value={quantity}
           onChange={e => setQuantity(Number(e.target.value))}
-          placeholder="Enter the quantity"
         />
 
-        {/* AVAILABLE QTY TAG */}
+        {/* AVAILABLE QTY */}
         {mode === 'SELL' && (
           <p className="text-sm text-gray-400">
             Available Quantity: <b>{availableQty}</b>
@@ -180,11 +212,16 @@ export default function PortfolioDetail() {
         {/* LIVE PRICE */}
         {priceMode === 'LIVE' && (
           <>
-            <button onClick={fetchLivePrice} className="btn-secondary">
+            <button
+              onClick={fetchLivePrice}
+              className="btn-secondary"
+            >
               Get Live Price
             </button>
             {livePrice && (
-              <p className="font-semibold">Live Price: ₹{livePrice}</p>
+              <p className="font-semibold">
+                Live Price: ₹{livePrice}
+              </p>
             )}
           </>
         )}
@@ -207,7 +244,10 @@ export default function PortfolioDetail() {
         </div>
 
         {/* EXECUTE */}
-        <button onClick={executeTrade} className="btn-primary">
+        <button
+          onClick={executeTrade}
+          className="btn-primary"
+        >
           Confirm {mode}
         </button>
       </div>
@@ -219,11 +259,37 @@ export default function PortfolioDetail() {
           <p className="text-gray-400">No holdings yet</p>
         )}
         {holdings.map(h => (
-          <div key={h.id} className="flex justify-between glass-card mb-2 p-3">
+          <div
+            key={h.id}
+            className="flex justify-between glass-card mb-2 p-3"
+          >
             <span>{h.symbol}</span>
             <span>Qty: {h.quantity}</span>
           </div>
         ))}
+      </div>
+
+      {/* WITHDRAW */}
+      <div className="glass-card max-w-md space-y-4">
+        <h3 className="text-xl font-bold text-red-400">
+          Withdraw Funds
+        </h3>
+
+        <input
+          type="number"
+          min="1"
+          className="input-field"
+          placeholder="Enter amount (₹)"
+          value={withdrawAmount}
+          onChange={e => setWithdrawAmount(e.target.value)}
+        />
+
+        <button
+          onClick={withdraw}
+          className="btn-primary bg-red-600 hover:bg-red-700"
+        >
+          Withdraw Amount
+        </button>
       </div>
     </div>
   );

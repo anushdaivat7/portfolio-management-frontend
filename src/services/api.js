@@ -1,12 +1,9 @@
 import axios from "axios";
 
-/**
- * =========================================================
- * SINGLE AXIOS INSTANCE
- * =========================================================
- */
+
 const api = axios.create({
-  baseURL: "http://localhost:8080/v1.0/api",
+  // baseURL: "http://localhost:8080/v1.0/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -14,11 +11,7 @@ const api = axios.create({
   withCredentials: true,
 });
 
-/**
- * =========================================================
- * RESPONSE INTERCEPTOR
- * =========================================================
- */
+
 api.interceptors.response.use(
   (response) => {
     console.log(
@@ -29,18 +22,14 @@ api.interceptors.response.use(
   },
   (error) => {
     console.error(
-      `❌ ${error.config?.method?.toUpperCase()} ${error.config?.url}`,
+      ` ${error.config?.method?.toUpperCase()} ${error.config?.url}`,
       error.response?.data || error.message
     );
     return Promise.reject(error);
   }
 );
 
-/**
- * =========================================================
- * PORTFOLIO APIs
- * =========================================================
- */
+
 export const portfolioAPI = {
   getAll: () => api.get("/portfolios"),
 
@@ -65,11 +54,7 @@ export const portfolioAPI = {
     }),
 };
 
-/**
- * =========================================================
- * TRADE APIs (LIVE + MANUAL PRICE)
- * =========================================================
- */
+
 export const tradeAPI = {
   buy: (portfolioId, symbol, quantity, price) => {
     let url = `/trades/buy?portfolioId=${portfolioId}&symbol=${encodeURIComponent(
@@ -99,21 +84,13 @@ export const tradeAPI = {
     api.get(`/trades/portfolio/${portfolioId}`),
 };
 
-/**
- * =========================================================
- * MARKET APIs
- * =========================================================
- */
+
 export const marketAPI = {
   getLivePrice: (symbol) =>
     api.get(`/market/live?symbol=${encodeURIComponent(symbol)}`),
 };
 
-/**
- * =========================================================
- * ANALYTICS APIs
- * =========================================================
- */
+
 export const analyticsAPI = {
   getHealthById: (portfolioId) =>
     api.post(`/portfolio/${portfolioId}/health`),
@@ -143,11 +120,7 @@ export const analyticsAPI = {
     }),
 };
 
-/**
- * =========================================================
- * AI APIs
- * =========================================================
- */
+
 export const aiAPI = {
   chat: (question, holdings) =>
     api.post("/portfolio/ai-chat", {

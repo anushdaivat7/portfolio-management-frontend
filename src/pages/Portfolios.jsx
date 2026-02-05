@@ -97,7 +97,7 @@ export default function Portfolios() {
               onClick={(e) => {
                 e.stopPropagation();
                 if (confirm('Delete portfolio?')) {
-                  deletePortfolio(p.id).catch(e => toast.error(e.message));
+                  deletePortfolio(p.id).catch(e => toast.error("Balance exists. Profile deletion blocked."));
                 }
               }}
               className="text-danger hover:bg-danger/20 p-2 rounded-lg w-fit"
