@@ -212,7 +212,7 @@ export default function Market() {
         ))}
       </div>
 
-      {/* CHART */}
+      {/* CHART */} 
       <div className="glass-card" style={{ minHeight: '400px' }}>
         {loading && (
           <div className="flex items-center justify-center h-96">
