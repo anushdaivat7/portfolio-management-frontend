@@ -7,10 +7,10 @@ export default function PortfolioDetail() {
   const { id } = useParams();
   const portfolioId = Number(id);
 
-  /* ================= STATE ================= */
+  
 
-  const [mode, setMode] = useState('BUY'); // BUY | SELL
-  const [priceMode, setPriceMode] = useState('LIVE'); // LIVE | MANUAL
+  const [mode, setMode] = useState('BUY'); 
+  const [priceMode, setPriceMode] = useState('LIVE'); 
 
   const [symbol, setSymbol] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -19,7 +19,7 @@ export default function PortfolioDetail() {
   const [livePrice, setLivePrice] = useState(null);
   const [holdings, setHoldings] = useState([]);
 
-  /* ================= LOAD DATA ================= */
+
 
   useEffect(() => {
     loadHoldings();
@@ -34,7 +34,7 @@ export default function PortfolioDetail() {
     }
   };
 
-  /* ================= HELPERS ================= */
+
 
   const currentHolding = holdings.find(h => h.symbol === symbol);
   const availableQty = currentHolding ? currentHolding.quantity : 0;
@@ -49,7 +49,7 @@ export default function PortfolioDetail() {
     }
   };
 
-  /* ================= VALIDATION ================= */
+ 
 
   const validateTrade = () => {
     if (!symbol) {
@@ -77,7 +77,7 @@ export default function PortfolioDetail() {
     return true;
   };
 
-  /* ================= TRADE ACTION ================= */
+
 
   const executeTrade = async () => {
     if (!validateTrade()) return;
@@ -110,7 +110,6 @@ export default function PortfolioDetail() {
   const totalValue =
     effectivePrice ? (effectivePrice * quantity).toFixed(2) : '—';
 
-  /* ================= UI ================= */
 
   return (
     <div className="space-y-6 animate-fade-in">
